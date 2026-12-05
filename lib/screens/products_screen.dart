@@ -5,6 +5,7 @@ import '../data/stock_store.dart';
 import '../models/product.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/status_message.dart';
+import '../widgets/stock_operation_sheet.dart';
 
 /// Tab 1: list of products with their stock, search by SKU or name.
 class ProductsScreen extends StatefulWidget {
@@ -100,7 +101,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             itemCount: found.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (_, i) => ProductTile(product: found[i]),
+            itemBuilder: (context, i) => ProductTile(
+              product: found[i],
+              onTap: () => showStockOperationSheet(context, sku: found[i].sku),
+            ),
           ),
         ),
       ],
@@ -119,25 +123,47 @@ class _Summary extends StatelessWidget {
     final theme = Theme.of(context);
     final outOfStock = products.where((p) => p.isOutOfStock).length;
 
+    final hintStyle = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Позиций: ${products.length}',
-            style: theme.textTheme.bodyMedium,
+          Row(
+            children: [
+              Text(
+                'Позиций: ${products.length}',
+                style: theme.textTheme.bodyMedium,
+              ),
+              if (outOfStock > 0) ...[
+                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded,
+                    size: 18, color: theme.colorScheme.error),
+                const SizedBox(width: 4),
+                Text(
+                  'Нет в наличии: $outOfStock',
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.error),
+                ),
+              ],
+            ],
           ),
-          if (outOfStock > 0) ...[
-            const SizedBox(width: 12),
-            Icon(Icons.warning_amber_rounded,
-                size: 18, color: theme.colorScheme.error),
-            const SizedBox(width: 4),
-            Text(
-              'Нет в наличии: $outOfStock',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.error),
-            ),
-          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(Icons.touch_app_outlined,
+                  size: 16, color: hintStyle?.color),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  'Нажмите на товар, чтобы принять или списать',
+                  style: hintStyle,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

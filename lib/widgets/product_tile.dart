@@ -5,9 +5,12 @@ import '../models/product.dart';
 /// One row of the products table: name and SKU on the left, stock on the right.
 /// A product with zero stock gets a red tint, a red stripe and a badge.
 class ProductTile extends StatelessWidget {
-  const ProductTile({super.key, required this.product});
+  const ProductTile({super.key, required this.product, this.onTap});
 
   final Product product;
+
+  /// Called when the row is tapped (opens receive / ship).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +18,22 @@ class ProductTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final empty = product.isOutOfStock;
 
+    // The tint is on the Material, not the Container: otherwise it would
+    // paint over the InkWell's tap ripple.
+    return Material(
+      color: empty
+          ? colors.errorContainer.withValues(alpha: 0.45)
+          : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: _buildRow(theme, colors, empty),
+      ),
+    );
+  }
+
+  Widget _buildRow(ThemeData theme, ColorScheme colors, bool empty) {
     return Container(
       decoration: BoxDecoration(
-        color: empty ? colors.errorContainer.withValues(alpha: 0.45) : null,
         border: Border(
           left: BorderSide(
             color: empty ? colors.error : Colors.transparent,
