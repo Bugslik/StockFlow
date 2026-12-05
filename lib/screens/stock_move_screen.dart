@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/coming_soon.dart';
+import '../widgets/status_message.dart';
 
 /// Tab 3: stock in / stock out — receive or ship a product.
 class StockMoveScreen extends StatelessWidget {
@@ -10,7 +10,7 @@ class StockMoveScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Приход / Расход')),
-      body: const ComingSoon(
+      body: const StatusMessage(
         icon: Icons.swap_vert,
         title: 'Приёмка и списание',
         description: 'Выберите товар, введите количество и нажмите '

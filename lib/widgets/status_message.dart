@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Centered placeholder for a tab whose content is not built yet.
-class ComingSoon extends StatelessWidget {
-  const ComingSoon({
+/// Centered icon, title and description: placeholders, empty and error states.
+class StatusMessage extends StatelessWidget {
+  const StatusMessage({
     super.key,
     required this.icon,
     required this.title,
