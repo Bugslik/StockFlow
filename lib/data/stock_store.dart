@@ -75,12 +75,15 @@ class StockStore extends ChangeNotifier {
   void ship(String sku, int qty) {
     final product = _requireProduct(sku, qty);
     if (qty > product.qty) {
-      throw StockException(
-        'Нельзя списать $qty шт. — на складе только ${product.qty} шт.',
-      );
+      throw StockException(notEnoughMessage(qty, product.qty));
     }
     _replace(product.copyWith(qty: product.qty - qty));
   }
+
+  /// What the user sees when there is less in stock than they want to ship.
+  /// Public so the form can warn before the button is even pressed.
+  static String notEnoughMessage(int qty, int available) =>
+      'Нельзя списать $qty шт. — на складе только $available шт.';
 
   /// Checks shared by [receive] and [ship]; returns the product to change.
   Product _requireProduct(String sku, int qty) {
