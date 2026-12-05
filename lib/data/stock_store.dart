@@ -50,4 +50,63 @@ class StockStore extends ChangeNotifier {
             p.sku.toLowerCase().contains(q) || p.name.toLowerCase().contains(q))
         .toList();
   }
+
+  /// The product with this exact SKU, or null if there is none.
+  Product? findBySku(String sku) {
+    for (final p in _products) {
+      if (p.sku == sku) return p;
+    }
+    return null;
+  }
+
+  /// Receiving: stock of [sku] grows by [qty].
+  ///
+  /// Throws [StockException] if [qty] is not above zero
+  /// or the product does not exist.
+  void receive(String sku, int qty) {
+    final product = _requireProduct(sku, qty);
+    _replace(product.copyWith(qty: product.qty + qty));
+  }
+
+  /// Shipping: stock of [sku] drops by [qty], never below zero.
+  ///
+  /// Throws [StockException] if [qty] is not above zero, the product does
+  /// not exist, or there is less in stock than [qty].
+  void ship(String sku, int qty) {
+    final product = _requireProduct(sku, qty);
+    if (qty > product.qty) {
+      throw StockException(
+        'Нельзя списать $qty шт. — на складе только ${product.qty} шт.',
+      );
+    }
+    _replace(product.copyWith(qty: product.qty - qty));
+  }
+
+  /// Checks shared by [receive] and [ship]; returns the product to change.
+  Product _requireProduct(String sku, int qty) {
+    if (qty <= 0) {
+      throw const StockException('Количество должно быть больше нуля');
+    }
+    final product = findBySku(sku);
+    if (product == null) {
+      throw StockException('Товар с артикулом $sku не найден');
+    }
+    return product;
+  }
+
+  void _replace(Product updated) {
+    final i = _products.indexWhere((p) => p.sku == updated.sku);
+    _products[i] = updated;
+    notifyListeners();
+  }
+}
+
+/// A receive or ship the store refused; [message] is shown to the user as is.
+class StockException implements Exception {
+  const StockException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }
