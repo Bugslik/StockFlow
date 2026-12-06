@@ -4,6 +4,7 @@ import '../data/stock_scope.dart';
 import '../data/stock_store.dart';
 import '../models/product.dart';
 import '../widgets/product_tile.dart';
+import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
 
@@ -16,19 +17,7 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  final _searchController = TextEditingController();
   String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _clearSearch() {
-    _searchController.clear();
-    setState(() => _query = '');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,26 +29,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              controller: _searchController,
+            child: SearchField(
               onChanged: (value) => setState(() => _query = value),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Поиск по артикулу или названию',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Очистить',
-                        icon: const Icon(Icons.close),
-                        onPressed: _clearSearch,
-                      ),
-                filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(28),
-                  borderSide: BorderSide.none,
-                ),
-              ),
             ),
           ),
           Expanded(child: _buildBody(store)),
