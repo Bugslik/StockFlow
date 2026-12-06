@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/product.dart';
+import '../models/stock_movement.dart';
+import '../models/stock_operation.dart';
 
 /// Holds the products and their stock while the app runs.
 ///
@@ -19,8 +21,12 @@ class StockStore extends ChangeNotifier {
   List<Product> _products;
   bool _isLoaded;
   String? _error;
+  final List<StockMovement> _history = [];
 
   List<Product> get products => List.unmodifiable(_products);
+
+  /// Every receive and ship since the app started, newest first.
+  List<StockMovement> get history => List.unmodifiable(_history);
   bool get isLoading => !_isLoaded && _error == null;
   String? get error => _error;
 
@@ -65,7 +71,7 @@ class StockStore extends ChangeNotifier {
   /// or the product does not exist.
   void receive(String sku, int qty) {
     final product = _requireProduct(sku, qty);
-    _replace(product.copyWith(qty: product.qty + qty));
+    _apply(product, StockOperation.receive, qty, product.qty + qty);
   }
 
   /// Shipping: stock of [sku] drops by [qty], never below zero.
@@ -77,7 +83,7 @@ class StockStore extends ChangeNotifier {
     if (qty > product.qty) {
       throw StockException(notEnoughMessage(qty, product.qty));
     }
-    _replace(product.copyWith(qty: product.qty - qty));
+    _apply(product, StockOperation.ship, qty, product.qty - qty);
   }
 
   /// What the user sees when there is less in stock than they want to ship.
@@ -97,9 +103,29 @@ class StockStore extends ChangeNotifier {
     return product;
   }
 
-  void _replace(Product updated) {
-    final i = _products.indexWhere((p) => p.sku == updated.sku);
-    _products[i] = updated;
+  /// Sets the new stock, writes the operation into the history
+  /// and tells the screens to redraw.
+  void _apply(
+    Product product,
+    StockOperation operation,
+    int qty,
+    int newStock,
+  ) {
+    final i = _products.indexWhere((p) => p.sku == product.sku);
+    _products[i] = product.copyWith(qty: newStock);
+
+    _history.insert(
+      0, // newest first
+      StockMovement(
+        sku: product.sku,
+        productName: product.name,
+        operation: operation,
+        qty: qty,
+        stockAfter: newStock,
+        time: DateTime.now(),
+      ),
+    );
+
     notifyListeners();
   }
 }
