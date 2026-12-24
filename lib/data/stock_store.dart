@@ -57,6 +57,14 @@ class StockStore extends ChangeNotifier {
         .toList();
   }
 
+  /// Products that ran out or are running low, the smallest stock first.
+  List<Product> get productsToRestock {
+    final result =
+        _products.where((p) => p.isOutOfStock || p.isLowStock).toList();
+    result.sort((a, b) => a.qty.compareTo(b.qty));
+    return result;
+  }
+
   /// The product with this exact SKU, or null if there is none.
   Product? findBySku(String sku) {
     for (final p in _products) {

@@ -15,7 +15,12 @@ class Product {
   final String name;
   final int qty;
 
+  /// This many units or fewer means the product is running low.
+  static const lowStockLimit = 5;
+
   bool get isOutOfStock => qty == 0;
+
+  bool get isLowStock => qty > 0 && qty <= lowStockLimit;
 
   Product copyWith({int? qty}) {
     return Product(sku: sku, name: name, qty: qty ?? this.qty);
