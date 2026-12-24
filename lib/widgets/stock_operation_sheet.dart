@@ -24,7 +24,6 @@ Future<void> showStockOperationSheet(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
     builder: (sheetContext) => Padding(
       // Lifts the form above the on-screen keyboard.
       padding: EdgeInsets.only(

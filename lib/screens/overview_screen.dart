@@ -7,6 +7,7 @@ import '../models/stock_operation.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
+import '../widgets/theme_menu.dart';
 
 /// Tab 4: warehouse at a glance — totals and what needs restocking.
 class OverviewScreen extends StatelessWidget {
@@ -18,6 +19,7 @@ class OverviewScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Обзор склада'),
         actions: [
+          const ThemeMenu(),
           IconButton(
             icon: const Icon(Icons.restart_alt),
             tooltip: 'Сбросить данные',
