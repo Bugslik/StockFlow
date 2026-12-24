@@ -4,6 +4,8 @@ import '../data/stock_scope.dart';
 import '../data/stock_store.dart';
 import '../models/product.dart';
 import '../models/stock_operation.dart';
+import '../theme.dart';
+import '../widgets/animated_number.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
@@ -80,7 +82,7 @@ class OverviewScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
             'Нужно пополнить',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         const Divider(height: 1),
@@ -105,7 +107,7 @@ class OverviewScreen extends StatelessWidget {
   }
 }
 
-/// Four numbers on top of the screen, two in a row.
+/// Everything in the warehouse on one panel, and how the products are doing.
 class _Totals extends StatelessWidget {
   const _Totals({required this.products});
 
@@ -121,28 +123,72 @@ class _Totals extends StatelessWidget {
     }
     final outOfStock = products.where((p) => p.isOutOfStock).length;
     final low = products.where((p) => p.isLowStock).length;
+    final enough = products.length - outOfStock - low;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
         children: [
-          Row(
-            children: [
-              _TotalCard(label: 'Позиций', value: products.length),
-              const SizedBox(width: 12),
-              _TotalCard(label: 'Штук на складе', value: units),
-            ],
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: colors.brightness == Brightness.light
+                  ? brandColor
+                  : colors.primaryContainer,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: _Total(
+                    label: 'Штук на складе',
+                    value: units,
+                    size: 64,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                _Total(
+                  label: 'Позиций',
+                  value: products.length,
+                  size: 32,
+                  color: Colors.white,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 20),
+          _ShareBar(parts: [
+            (enough, colors.primary),
+            (low, colors.amber),
+            (outOfStock, colors.error),
+          ]),
           const SizedBox(height: 12),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _TotalCard(
-                label: 'Закончилось',
-                value: outOfStock,
-                color: outOfStock > 0 ? colors.error : null,
+              Expanded(
+                child: _Total(
+                  label: 'В норме',
+                  value: enough,
+                  color: colors.primary,
+                ),
               ),
-              const SizedBox(width: 12),
-              _TotalCard(label: 'Заканчивается', value: low),
+              Expanded(
+                child: _Total(
+                  label: 'Заканчивается',
+                  value: low,
+                  color: colors.warning,
+                ),
+              ),
+              Expanded(
+                child: _Total(
+                  label: 'Закончилось',
+                  value: outOfStock,
+                  color: colors.error,
+                ),
+              ),
             ],
           ),
         ],
@@ -151,44 +197,66 @@ class _Totals extends StatelessWidget {
   }
 }
 
-/// A big number with a caption under it.
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.label, required this.value, this.color});
+/// A number with a caption under it.
+class _Total extends StatelessWidget {
+  const _Total({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.size = 28,
+  });
 
   final String label;
   final int value;
-
-  /// Color of the number; the usual text color if not set.
-  final Color? color;
+  final Color color;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(12),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Shrinks instead of overflowing when there are millions of units.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: AnimatedNumber(value, size: size, color: color),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$value',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+        ),
+      ],
+    );
+  }
+}
+
+/// A bar split in proportion: how many products are fine, low and out.
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({required this.parts});
+
+  final List<(int count, Color color)> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = parts.fold(0, (sum, part) => sum + part.$1);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        height: 12,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: LayoutBuilder(
+          builder: (_, constraints) => Row(
+            children: [
+              for (final (count, color) in parts)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                  width: total == 0 ? 0 : constraints.maxWidth * count / total,
+                  color: color,
+                ),
+            ],
+          ),
         ),
       ),
     );

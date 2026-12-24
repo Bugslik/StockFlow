@@ -116,23 +116,27 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 12,
             children: [
               Text(
                 'Позиций: ${products.length}',
                 style: theme.textTheme.bodyMedium,
               ),
-              if (outOfStock > 0) ...[
-                const SizedBox(width: 12),
-                Icon(Icons.warning_amber_rounded,
-                    size: 18, color: theme.colorScheme.error),
-                const SizedBox(width: 4),
-                Text(
-                  'Нет в наличии: $outOfStock',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.error),
+              if (outOfStock > 0)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.warning_amber_rounded,
+                        size: 18, color: theme.colorScheme.error),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Нет в наличии: $outOfStock',
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: theme.colorScheme.error),
+                    ),
+                  ],
                 ),
-              ],
             ],
           ),
           const SizedBox(height: 4),

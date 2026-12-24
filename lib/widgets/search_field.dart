@@ -46,6 +46,7 @@ class _SearchFieldState extends State<SearchField> {
                 onPressed: _clear,
               ),
         filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainer,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
           borderSide: BorderSide.none,

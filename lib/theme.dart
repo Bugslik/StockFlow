@@ -19,6 +19,18 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: colors,
     fontFamily: 'Roboto',
     scaffoldBackgroundColor: colors.surface,
+    textTheme: const TextTheme(
+      titleLarge: TextStyle(
+        fontFamily: condensedFont,
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineSmall: TextStyle(
+        fontFamily: condensedFont,
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant),
     appBarTheme: AppBarTheme(
       backgroundColor: colors.surface,
@@ -45,6 +57,9 @@ ThemeData buildTheme(Brightness brightness) {
 
 /// Amber for "running low": Material has no such color of its own.
 extension WarningColors on ColorScheme {
+  /// For shapes; as a text color it would be too pale on white.
+  Color get amber => const Color(0xFFE8A33D);
+
   Color get warning => brightness == Brightness.light
       ? const Color(0xFF8F5300)
       : const Color(0xFFFFB95C);

@@ -22,7 +22,7 @@ void main() {
       matching: find.byType(Column),
     );
     final texts = find.descendant(of: card.first, matching: find.byType(Text));
-    return tester.widget<Text>(texts.first).data!;
+    return tester.widget<Text>(texts.first).textSpan!.toPlainText();
   }
 
   setUp(() {
@@ -45,8 +45,9 @@ void main() {
 
     expect(valueOf(tester, 'Позиций'), '4');
     expect(valueOf(tester, 'Штук на складе'), '23');
-    expect(valueOf(tester, 'Закончилось'), '1');
+    expect(valueOf(tester, 'В норме'), '2');
     expect(valueOf(tester, 'Заканчивается'), '1');
+    expect(valueOf(tester, 'Закончилось'), '1');
   });
 
   testWidgets('receiving from the list updates totals and removes the product',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/stock_scope.dart';
 import '../models/stock_movement.dart';
 import '../models/stock_operation.dart';
+import '../theme.dart';
 import '../widgets/status_message.dart';
 
 /// Tab 2: latest stock movements (what was received or shipped, and when).
@@ -59,9 +60,11 @@ class _MovementTile extends StatelessWidget {
         children: [
           Text(
             '$sign${movement.qty} шт.',
-            style: theme.textTheme.titleMedium?.copyWith(
+            style: TextStyle(
+              fontFamily: condensedFont,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
               color: color,
-              fontWeight: FontWeight.w600,
             ),
           ),
           Text(
