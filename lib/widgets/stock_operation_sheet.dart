@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/stock_operation.dart';
+import 'product_form_sheet.dart';
 import 'stock_operation_form.dart';
 
 /// Slides the receive / ship form up from the bottom for one product.
@@ -35,6 +36,10 @@ Future<void> showStockOperationSheet(
           sku: sku,
           initialOperation: initialOperation,
           autofocus: true,
+          onEdit: (product) {
+            Navigator.of(sheetContext).pop();
+            if (context.mounted) showEditProductSheet(context, product);
+          },
           onDone: (message) {
             Navigator.of(sheetContext).pop();
             messenger

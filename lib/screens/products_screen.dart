@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/stock_scope.dart';
 import '../data/stock_store.dart';
 import '../models/product.dart';
-import '../widgets/add_product_sheet.dart';
+import '../widgets/product_form_sheet.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';

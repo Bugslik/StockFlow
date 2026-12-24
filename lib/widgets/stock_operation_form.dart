@@ -18,12 +18,16 @@ class StockOperationForm extends StatefulWidget {
     this.initialOperation = StockOperation.receive,
     this.autofocus = false,
     this.onDone,
+    this.onEdit,
   });
 
   final String sku;
   final StockOperation initialOperation;
   final bool autofocus;
   final ValueChanged<String>? onDone;
+
+  /// Called by the pencil next to the name; no pencil if not set.
+  final ValueChanged<Product>? onEdit;
 
   @override
   State<StockOperationForm> createState() => _StockOperationFormState();
@@ -111,12 +115,30 @@ class _StockOperationFormState extends State<StockOperationForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(product.name, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 2),
-        Text(
-          product.sku,
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: colors.onSurfaceVariant),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(product.name, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    product.sku,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.onEdit != null)
+              IconButton(
+                tooltip: 'Изменить товар',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => widget.onEdit!(product),
+              ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(

@@ -24,7 +24,11 @@ class Product {
 
   Map<String, dynamic> toJson() => {'sku': sku, 'name': name, 'qty': qty};
 
-  Product copyWith({int? qty}) {
-    return Product(sku: sku, name: name, qty: qty ?? this.qty);
+  Product copyWith({String? sku, String? name, int? qty}) {
+    return Product(
+      sku: sku ?? this.sku,
+      name: name ?? this.name,
+      qty: qty ?? this.qty,
+    );
   }
 }

@@ -117,13 +117,43 @@ class StockStore extends ChangeNotifier {
     _saveAndNotify();
   }
 
-  /// Why [sku] cannot be given to a new product, or null if it can.
-  /// "a-100" and "A-100" count as the same SKU.
-  String? skuError(String sku) {
+  /// Gives the product [oldSku] a new SKU and name; its stock stays the same.
+  /// Old history records keep what was written at the time.
+  ///
+  /// Throws [StockException] if the SKU is taken or a field is wrong.
+  void updateProduct(
+    String oldSku, {
+    required String sku,
+    required String name,
+  }) {
+    final i = _indexOf(oldSku);
+    final error = skuError(sku, editing: oldSku) ?? nameError(name);
+    if (error != null) throw StockException(error);
+
+    _products[i] = _products[i].copyWith(sku: sku.trim(), name: name.trim());
+    _saveAndNotify();
+  }
+
+  /// Removes the product from the list; its history records stay.
+  void deleteProduct(String sku) {
+    _products.removeAt(_indexOf(sku));
+    _saveAndNotify();
+  }
+
+  int _indexOf(String sku) {
+    final i = _products.indexWhere((p) => p.sku == sku);
+    if (i == -1) throw StockException('Товар с артикулом $sku не найден');
+    return i;
+  }
+
+  /// Why a product cannot have this [sku], or null if it can.
+  /// "a-100" and "A-100" count as the same SKU. When changing a product,
+  /// pass its current SKU as [editing]: it does not clash with itself.
+  String? skuError(String sku, {String? editing}) {
     final wanted = sku.trim().toLowerCase();
     if (wanted.isEmpty) return 'Введите артикул';
     for (final p in _products) {
-      if (p.sku.toLowerCase() == wanted) {
+      if (p.sku != editing && p.sku.toLowerCase() == wanted) {
         return 'Артикул ${p.sku} уже занят: ${p.name}';
       }
     }
@@ -180,7 +210,7 @@ class StockStore extends ChangeNotifier {
     int qty,
     int newStock,
   ) {
-    final i = _products.indexWhere((p) => p.sku == product.sku);
+    final i = _indexOf(product.sku);
     _products[i] = product.copyWith(qty: newStock);
     _record(_products[i], operation, qty);
     _saveAndNotify();
