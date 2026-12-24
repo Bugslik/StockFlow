@@ -73,10 +73,14 @@ class _MovementTile extends StatelessWidget {
     );
   }
 
-  /// 9:05 -> "09:05".
+  /// "09:05" for today, "24.12 09:05" for other days.
   static String _time(DateTime t) {
     final hh = t.hour.toString().padLeft(2, '0');
     final mm = t.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
+    if (DateUtils.isSameDay(t, DateTime.now())) return '$hh:$mm';
+
+    final day = t.day.toString().padLeft(2, '0');
+    final month = t.month.toString().padLeft(2, '0');
+    return '$day.$month $hh:$mm';
   }
 }

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'data/stock_scope.dart';
+import 'data/stock_storage.dart';
 import 'data/stock_store.dart';
 import 'screens/home_screen.dart';
 
 /// Root widget: app-wide theme, the shared stock store and the first screen.
 class StockFlowApp extends StatefulWidget {
-  /// Pass [store] in tests; the app itself loads the mock JSON.
+  /// Pass [store] in tests; the app itself loads the saved stock.
   const StockFlowApp({super.key, this.store});
 
   final StockStore? store;
@@ -27,7 +28,7 @@ class _StockFlowAppState extends State<StockFlowApp> {
     if (widget.store != null) {
       _store = widget.store!;
     } else {
-      _store = StockStore()..loadFromAsset();
+      _store = StockStore(storage: StockStorage())..load();
     }
   }
 

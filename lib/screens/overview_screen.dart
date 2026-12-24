@@ -15,9 +15,46 @@ class OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Обзор склада')),
+      appBar: AppBar(
+        title: const Text('Обзор склада'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.restart_alt),
+            tooltip: 'Сбросить данные',
+            onPressed: () => _confirmReset(context),
+          ),
+        ],
+      ),
       body: _buildBody(context, StockScope.of(context)),
     );
+  }
+
+  /// Resetting cannot be undone, so ask first.
+  Future<void> _confirmReset(BuildContext context) async {
+    final store = StockScope.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Сбросить данные?'),
+        content: const Text(
+          'Остатки вернутся к начальным, журнал операций очистится. '
+          'Отменить это нельзя.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Сбросить'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) await store.reset();
   }
 
   Widget _buildBody(BuildContext context, StockStore store) {

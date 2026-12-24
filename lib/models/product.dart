@@ -22,6 +22,8 @@ class Product {
 
   bool get isLowStock => qty > 0 && qty <= lowStockLimit;
 
+  Map<String, dynamic> toJson() => {'sku': sku, 'name': name, 'qty': qty};
+
   Product copyWith({int? qty}) {
     return Product(sku: sku, name: name, qty: qty ?? this.qty);
   }

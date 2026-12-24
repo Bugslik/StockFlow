@@ -11,6 +11,17 @@ class StockMovement {
     required this.time,
   });
 
+  factory StockMovement.fromJson(Map<String, dynamic> json) {
+    return StockMovement(
+      sku: json['sku'] as String,
+      productName: json['productName'] as String,
+      operation: StockOperation.values.byName(json['operation'] as String),
+      qty: json['qty'] as int,
+      stockAfter: json['stockAfter'] as int,
+      time: DateTime.parse(json['time'] as String),
+    );
+  }
+
   final String sku;
   final String productName;
   final StockOperation operation;
@@ -20,4 +31,13 @@ class StockMovement {
   final int stockAfter;
 
   final DateTime time;
+
+  Map<String, dynamic> toJson() => {
+        'sku': sku,
+        'productName': productName,
+        'operation': operation.name,
+        'qty': qty,
+        'stockAfter': stockAfter,
+        'time': time.toIso8601String(),
+      };
 }

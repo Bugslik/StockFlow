@@ -6,18 +6,25 @@ import 'package:flutter/services.dart';
 import '../models/product.dart';
 import '../models/stock_movement.dart';
 import '../models/stock_operation.dart';
+import 'stock_storage.dart';
 
 /// Holds the products and their stock while the app runs.
 ///
 /// There is no real backend (the task allows a mock): the starting list
-/// comes from assets/products.json, and changes live in memory.
+/// comes from assets/products.json, changes are kept on the device
+/// by [StockStorage].
 /// Screens listen to this store, so a change shows up on every tab at once.
 class StockStore extends ChangeNotifier {
   /// [products] lets tests start with a ready list instead of the asset.
-  StockStore({List<Product>? products})
+  /// Without a [storage] nothing is saved between launches.
+  StockStore({List<Product>? products, this._storage})
       : _products = [...?products],
         _isLoaded = products != null;
 
+  /// Older records are dropped, so the saved data does not grow forever.
+  static const maxHistory = 500;
+
+  final StockStorage? _storage;
   List<Product> _products;
   bool _isLoaded;
   String? _error;
@@ -25,10 +32,30 @@ class StockStore extends ChangeNotifier {
 
   List<Product> get products => List.unmodifiable(_products);
 
-  /// Every receive and ship since the app started, newest first.
+  /// The latest receives and ships, newest first.
   List<StockMovement> get history => List.unmodifiable(_history);
   bool get isLoading => !_isLoaded && _error == null;
   String? get error => _error;
+
+  /// Continues from the saved stock; on the first launch takes the mock list.
+  Future<void> load() async {
+    final saved = await _storage?.load();
+    if (saved == null) return loadFromAsset();
+
+    _products = saved.products;
+    _history
+      ..clear()
+      ..addAll(saved.history);
+    _isLoaded = true;
+    notifyListeners();
+  }
+
+  /// Forgets everything saved and goes back to the starting list.
+  Future<void> reset() async {
+    await _storage?.clear();
+    _history.clear();
+    await loadFromAsset();
+  }
 
   Future<void> loadFromAsset([String path = 'assets/products.json']) async {
     try {
@@ -133,7 +160,9 @@ class StockStore extends ChangeNotifier {
         time: DateTime.now(),
       ),
     );
+    if (_history.length > maxHistory) _history.removeLast();
 
+    _storage?.save(_products, _history);
     notifyListeners();
   }
 }
