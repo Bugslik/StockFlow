@@ -100,6 +100,40 @@ class StockStore extends ChangeNotifier {
     return null;
   }
 
+  /// Adds a new product to the top of the list. Its starting stock [qty]
+  /// goes into the history as a receive.
+  ///
+  /// Throws [StockException] if the SKU is taken or a field is wrong.
+  void addProduct({required String sku, required String name, int qty = 0}) {
+    final error = skuError(sku) ?? nameError(name);
+    if (error != null) throw StockException(error);
+    if (qty < 0) {
+      throw const StockException('Остаток не может быть меньше нуля');
+    }
+
+    final product = Product(sku: sku.trim(), name: name.trim(), qty: qty);
+    _products.insert(0, product);
+    if (qty > 0) _record(product, StockOperation.receive, qty);
+    _saveAndNotify();
+  }
+
+  /// Why [sku] cannot be given to a new product, or null if it can.
+  /// "a-100" and "A-100" count as the same SKU.
+  String? skuError(String sku) {
+    final wanted = sku.trim().toLowerCase();
+    if (wanted.isEmpty) return 'Введите артикул';
+    for (final p in _products) {
+      if (p.sku.toLowerCase() == wanted) {
+        return 'Артикул ${p.sku} уже занят: ${p.name}';
+      }
+    }
+    return null;
+  }
+
+  /// What is wrong with the product [name], or null if it is fine.
+  static String? nameError(String name) =>
+      name.trim().isEmpty ? 'Введите название' : null;
+
   /// Receiving: stock of [sku] grows by [qty].
   ///
   /// Throws [StockException] if [qty] is not above zero
@@ -148,7 +182,12 @@ class StockStore extends ChangeNotifier {
   ) {
     final i = _products.indexWhere((p) => p.sku == product.sku);
     _products[i] = product.copyWith(qty: newStock);
+    _record(_products[i], operation, qty);
+    _saveAndNotify();
+  }
 
+  /// Writes an operation into the history; [product] already has its new stock.
+  void _record(Product product, StockOperation operation, int qty) {
     _history.insert(
       0, // newest first
       StockMovement(
@@ -156,12 +195,14 @@ class StockStore extends ChangeNotifier {
         productName: product.name,
         operation: operation,
         qty: qty,
-        stockAfter: newStock,
+        stockAfter: product.qty,
         time: DateTime.now(),
       ),
     );
     if (_history.length > maxHistory) _history.removeLast();
+  }
 
+  void _saveAndNotify() {
     _storage?.save(_products, _history);
     notifyListeners();
   }

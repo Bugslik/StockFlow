@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/stock_scope.dart';
 import '../data/stock_store.dart';
 import '../models/product.dart';
+import '../widgets/add_product_sheet.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
@@ -24,7 +25,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final store = StockScope.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Товары')),
+      appBar: AppBar(
+        title: const Text('Товары'),
+        actions: [
+          if (!store.isLoading && store.error == null)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: FilledButton.tonalIcon(
+                onPressed: () => showAddProductSheet(context),
+                icon: const Icon(Icons.add),
+                label: const Text('Добавить'),
+              ),
+            ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
