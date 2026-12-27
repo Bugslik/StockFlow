@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../logic/barcode.dart';
 import '../models/product.dart';
 import '../models/stock_movement.dart';
 import '../models/stock_operation.dart';
@@ -78,14 +79,16 @@ class StockStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Products whose SKU or name contains [query], case-insensitive.
+  /// Products whose SKU, name or barcode contains [query], case-insensitive.
   /// An empty query returns everything.
   List<Product> search(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return products;
     return _products
         .where((p) =>
-            p.sku.toLowerCase().contains(q) || p.name.toLowerCase().contains(q))
+            p.sku.toLowerCase().contains(q) ||
+            p.name.toLowerCase().contains(q) ||
+            p.barcode.toLowerCase().contains(q))
         .toList();
   }
 
@@ -112,6 +115,20 @@ class StockStore extends ChangeNotifier {
     return null;
   }
 
+  /// The product with this scanned [code]: its barcode or, for labels made
+  /// at the warehouse, its SKU. Null if there is none.
+  Product? findByCode(String code) {
+    final barcode = normalizeBarcode(code);
+    if (barcode.isEmpty) return null;
+    for (final p in _products) {
+      if (p.barcode == barcode) return p;
+    }
+    for (final p in _products) {
+      if (p.sku.toLowerCase() == barcode.toLowerCase()) return p;
+    }
+    return null;
+  }
+
   /// Adds a new product to the top of the list. Its starting stock [qty]
   /// goes into the history as a receive.
   ///
@@ -121,8 +138,12 @@ class StockStore extends ChangeNotifier {
     required String name,
     int qty = 0,
     int lowStock = Product.defaultLowStock,
+    String barcode = '',
   }) {
-    final error = skuError(sku) ?? nameError(name) ?? _lowStockError(lowStock);
+    final error = skuError(sku) ??
+        nameError(name) ??
+        _lowStockError(lowStock) ??
+        barcodeError(barcode);
     if (error != null) throw StockException(error);
     if (qty < 0) {
       throw const StockException('Остаток не может быть меньше нуля');
@@ -133,14 +154,15 @@ class StockStore extends ChangeNotifier {
       name: name.trim(),
       qty: qty,
       lowStock: lowStock,
+      barcode: normalizeBarcode(barcode),
     );
     _products.insert(0, product);
     if (qty > 0) _record(product, StockOperation.receive, qty);
     _saveAndNotify();
   }
 
-  /// Gives the product [oldSku] a new SKU, name and low stock threshold
-  /// (the old one if not set); its stock stays the same.
+  /// Gives the product [oldSku] a new SKU and name. The low stock threshold
+  /// and the barcode change only if they are set; the stock stays the same.
   /// Its history moves to the new SKU, but keeps the names of the time.
   ///
   /// Throws [StockException] if the SKU is taken or a field is wrong.
@@ -149,11 +171,13 @@ class StockStore extends ChangeNotifier {
     required String sku,
     required String name,
     int? lowStock,
+    String? barcode,
   }) {
     final i = _indexOf(oldSku);
     final error = skuError(sku, editing: oldSku) ??
         nameError(name) ??
-        _lowStockError(lowStock ?? 0);
+        _lowStockError(lowStock ?? 0) ??
+        barcodeError(barcode ?? '', editing: oldSku);
     if (error != null) throw StockException(error);
 
     final newSku = sku.trim();
@@ -161,6 +185,7 @@ class StockStore extends ChangeNotifier {
       sku: newSku,
       name: name.trim(),
       lowStock: lowStock,
+      barcode: barcode == null ? null : normalizeBarcode(barcode),
     );
     for (var h = 0; h < _history.length; h++) {
       if (_history[h].sku == oldSku) _history[h] = _history[h].withSku(newSku);
@@ -197,6 +222,19 @@ class StockStore extends ChangeNotifier {
   /// What is wrong with the product [name], or null if it is fine.
   static String? nameError(String name) =>
       name.trim().isEmpty ? 'Введите название' : null;
+
+  /// Why a product cannot have this [barcode], or null if it can. It may be
+  /// empty. [editing] is the SKU of the product being changed.
+  String? barcodeError(String barcode, {String? editing}) {
+    final wanted = normalizeBarcode(barcode);
+    if (wanted.isEmpty) return null;
+    for (final p in _products) {
+      if (p.sku != editing && p.barcode == wanted) {
+        return 'Этот штрихкод уже у товара ${p.name}';
+      }
+    }
+    return null;
+  }
 
   static String? _lowStockError(int lowStock) =>
       lowStock < 0 ? 'Порог не может быть меньше нуля' : null;

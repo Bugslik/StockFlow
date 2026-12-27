@@ -4,6 +4,10 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
+# The build cache can keep an old list of plugins: a package added since then
+# would be missing from the web version. Flutter creates the folder again.
+Remove-Item .dart_tool/flutter_build -Recurse -Force -ErrorAction SilentlyContinue
+
 # --no-web-resources-cdn: CanvasKit (Flutter's renderer) is bundled instead of
 # downloaded from Google's CDN, so the app opens fast and works offline.
 flutter build web --release --no-web-resources-cdn

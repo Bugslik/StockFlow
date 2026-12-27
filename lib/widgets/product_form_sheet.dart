@@ -4,16 +4,22 @@ import '../data/stock_scope.dart';
 import '../data/stock_store.dart';
 import '../logic/quantity_input.dart';
 import '../models/product.dart';
+import '../screens/scanner_screen.dart';
 
-/// Slides up the form that adds a new product to the warehouse.
-Future<void> showAddProductSheet(BuildContext context) =>
-    _showSheet(context, null);
+/// Slides up the form that adds a new product to the warehouse,
+/// with the [barcode] already filled in if it has just been scanned.
+Future<void> showAddProductSheet(BuildContext context, {String barcode = ''}) =>
+    _showSheet(context, null, barcode);
 
 /// The same form for an existing product: change it or delete it.
 Future<void> showEditProductSheet(BuildContext context, Product product) =>
-    _showSheet(context, product);
+    _showSheet(context, product, product.barcode);
 
-Future<void> _showSheet(BuildContext context, Product? product) {
+Future<void> _showSheet(
+  BuildContext context,
+  Product? product,
+  String barcode,
+) {
   // Taken before the sheet opens: its own context is gone once it closes.
   final messenger = ScaffoldMessenger.of(context);
 
@@ -31,6 +37,7 @@ Future<void> _showSheet(BuildContext context, Product? product) {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: ProductForm(
           product: product,
+          barcode: barcode,
           onDone: (message) {
             Navigator.of(sheetContext).pop();
             messenger
@@ -48,13 +55,21 @@ Future<void> _showSheet(BuildContext context, Product? product) {
   );
 }
 
-/// SKU, name and low stock threshold of a product,
+/// SKU, name, low stock threshold and barcode of a product,
 /// plus the starting stock if it is a new one.
 class ProductForm extends StatefulWidget {
-  const ProductForm({super.key, this.product, required this.onDone});
+  const ProductForm({
+    super.key,
+    this.product,
+    this.barcode = '',
+    required this.onDone,
+  });
 
   /// The product to change, or null to add a new one.
   final Product? product;
+
+  /// What the barcode field starts with.
+  final String barcode;
 
   /// Gets a message such as "Добавлен товар · Кружка чёрная".
   final ValueChanged<String> onDone;
@@ -72,6 +87,8 @@ class _ProductFormState extends State<ProductForm> {
     text: '${widget.product?.lowStock ?? Product.defaultLowStock}',
   );
 
+  late final _barcode = TextEditingController(text: widget.barcode);
+
   /// Errors appear after the first press, then update as the user types.
   var _autovalidate = AutovalidateMode.disabled;
 
@@ -81,6 +98,7 @@ class _ProductFormState extends State<ProductForm> {
     _name.dispose();
     _qty.dispose();
     _lowStock.dispose();
+    _barcode.dispose();
     super.dispose();
   }
 
@@ -112,6 +130,7 @@ class _ProductFormState extends State<ProductForm> {
         name: _name.text,
         qty: _parseFromZero(_qty.text, 'Остаток').qty!,
         lowStock: lowStock,
+        barcode: _barcode.text,
       );
       widget.onDone('Добавлен товар · ${_name.text.trim()}');
     } else {
@@ -120,9 +139,15 @@ class _ProductFormState extends State<ProductForm> {
         sku: _sku.text,
         name: _name.text,
         lowStock: lowStock,
+        barcode: _barcode.text,
       );
       widget.onDone('Изменения сохранены · ${_name.text.trim()}');
     }
+  }
+
+  Future<void> _scan() async {
+    final code = await showScanner(context);
+    if (code != null && mounted) _barcode.text = code;
   }
 
   /// Deleting cannot be undone, so ask first.
@@ -225,9 +250,8 @@ class _ProductFormState extends State<ProductForm> {
           TextFormField(
             controller: _lowStock,
             keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
+            textInputAction: TextInputAction.next,
             validator: (text) => _parseFromZero(text!, 'Порог').error,
-            onFieldSubmitted: (_) => _submit(store),
             decoration: const InputDecoration(
               labelText: 'Порог «Мало», шт.',
               hintText: '0',
@@ -236,6 +260,25 @@ class _ProductFormState extends State<ProductForm> {
               helperMaxLines: 3,
               errorMaxLines: 3,
               border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _barcode,
+            textInputAction: TextInputAction.done,
+            validator: (text) =>
+                store.barcodeError(text!, editing: product?.sku),
+            onFieldSubmitted: (_) => _submit(store),
+            decoration: InputDecoration(
+              labelText: 'Штрихкод',
+              hintText: 'Если есть на упаковке',
+              errorMaxLines: 3,
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                tooltip: 'Сканировать',
+                icon: const Icon(Icons.qr_code_scanner),
+                onPressed: _scan,
+              ),
             ),
           ),
           const SizedBox(height: 20),

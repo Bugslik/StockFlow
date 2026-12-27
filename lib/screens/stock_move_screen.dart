@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/stock_scope.dart';
 import '../models/stock_operation.dart';
 import '../widgets/product_tile.dart';
+import '../widgets/scan_product.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
@@ -57,6 +58,9 @@ class _StockMoveScreenState extends State<StockMoveScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SearchField(
               onChanged: (value) => setState(() => _query = value),
+              onScan: store.isLoading || store.error != null
+                  ? null
+                  : () => scanProduct(context, initialOperation: _operation),
             ),
           ),
           Padding(

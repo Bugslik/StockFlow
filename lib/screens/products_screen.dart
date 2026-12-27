@@ -7,6 +7,7 @@ import '../models/product.dart';
 import '../theme.dart';
 import '../widgets/product_form_sheet.dart';
 import '../widgets/product_tile.dart';
+import '../widgets/scan_product.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
@@ -50,6 +51,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: SearchField(
               onChanged: (value) => setState(() => _query = value),
+              onScan: store.isLoading || store.error != null
+                  ? null
+                  : () => scanProduct(context),
             ),
           ),
           Expanded(child: _buildBody(store)),

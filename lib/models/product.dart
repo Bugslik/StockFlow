@@ -5,6 +5,7 @@ class Product {
     required this.name,
     required this.qty,
     this.lowStock = defaultLowStock,
+    this.barcode = '',
   });
 
   /// Reads one item of the mock JSON: {"sku": "A-100", "name": "...", "qty": 12}.
@@ -15,6 +16,7 @@ class Product {
       qty: json['qty'] as int,
       // The mock list and data saved by older versions do not have it.
       lowStock: json['lowStock'] as int? ?? defaultLowStock,
+      barcode: json['barcode'] as String? ?? '',
     );
   }
 
@@ -28,19 +30,34 @@ class Product {
 
   static const defaultLowStock = 5;
 
+  /// The code on the package, or an empty string if it is not known.
+  final String barcode;
+
   bool get isOutOfStock => qty == 0;
 
   bool get isLowStock => qty > 0 && qty <= lowStock;
 
-  Map<String, dynamic> toJson() =>
-      {'sku': sku, 'name': name, 'qty': qty, 'lowStock': lowStock};
+  Map<String, dynamic> toJson() => {
+        'sku': sku,
+        'name': name,
+        'qty': qty,
+        'lowStock': lowStock,
+        'barcode': barcode,
+      };
 
-  Product copyWith({String? sku, String? name, int? qty, int? lowStock}) {
+  Product copyWith({
+    String? sku,
+    String? name,
+    int? qty,
+    int? lowStock,
+    String? barcode,
+  }) {
     return Product(
       sku: sku ?? this.sku,
       name: name ?? this.name,
       qty: qty ?? this.qty,
       lowStock: lowStock ?? this.lowStock,
+      barcode: barcode ?? this.barcode,
     );
   }
 }
