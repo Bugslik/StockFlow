@@ -28,7 +28,7 @@ void main() {
     await openApp(tester);
 
     expect(find.text('Нет в наличии'), findsOneWidget);
-    expect(find.text('Нет в наличии: 1'), findsOneWidget);
+    expect(find.text('Закончились 1'), findsOneWidget);
   });
 
   testWidgets('search filters by name and by SKU', (tester) async {
