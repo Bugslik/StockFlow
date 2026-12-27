@@ -55,11 +55,17 @@ ThemeData buildTheme(Brightness brightness) {
   );
 }
 
-/// Amber for "running low": Material has no such color of its own.
-extension WarningColors on ColorScheme {
+/// Colors of the stock levels that Material does not have.
+extension StockColors on ColorScheme {
   /// For shapes; as a text color it would be too pale on white.
   Color get amber => const Color(0xFFE8A33D);
 
+  /// Background of a row with zero stock.
+  Color get emptyRow => errorContainer.withValues(
+        alpha: brightness == Brightness.light ? 0.45 : 0.25,
+      );
+
+  /// Amber: the product is running low.
   Color get warning => brightness == Brightness.light
       ? const Color(0xFF8F5300)
       : const Color(0xFFFFB95C);

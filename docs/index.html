@@ -23,7 +23,7 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="stockflow">
+  <meta name="apple-mobile-web-app-title" content="StockFlow">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
@@ -44,9 +44,21 @@
       font-size: 18px;
       color: #1E6B5C;
     }
+    html.dark { background: #0E1513; }
+    html.dark #loading { color: #84D6C2; }
   </style>
 </head>
 <body>
+  <script>
+    // The loading screen in the theme chosen in the app (theme_settings.dart).
+    (function () {
+      let mode = null;
+      try { mode = JSON.parse(localStorage.getItem('flutter.themeMode')); } catch (e) {}
+      const dark = mode === 'dark' ||
+          (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <div id="loading">StockFlow · Загрузка…</div>
   <script>
     // Flutter fires this event once the first screen is drawn.

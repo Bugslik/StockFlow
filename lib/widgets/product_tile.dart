@@ -26,7 +26,7 @@ class ProductTile extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       decoration: BoxDecoration(
-        color: colors.errorContainer.withValues(alpha: empty ? 0.45 : 0),
+        color: empty ? colors.emptyRow : colors.emptyRow.withValues(alpha: 0),
         border: Border(
           left: BorderSide(
             color: colors.error.withValues(alpha: empty ? 1 : 0),

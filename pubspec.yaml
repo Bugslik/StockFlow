@@ -62,7 +62,7 @@ flutter:
   assets:
     - assets/products.json
 
-  # Bundled, so the web version does not download fonts from Google.
+  # Roboto for text, the narrow Roboto Condensed for titles and big numbers.
   fonts:
     - family: Roboto
       fonts:
