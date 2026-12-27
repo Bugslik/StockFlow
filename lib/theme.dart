@@ -55,8 +55,19 @@ ThemeData buildTheme(Brightness brightness) {
   );
 }
 
-/// Colors of the stock levels that Material does not have.
+/// Colors with a meaning of their own, which Material does not have.
 extension StockColors on ColorScheme {
+  /// Units coming in and going out, in the charts and in the history.
+  /// Green and blue: also told apart by color-blind people, and red stays
+  /// for "out of stock" only.
+  Color get received => brightness == Brightness.light
+      ? const Color(0xFF00855F)
+      : const Color(0xFF1FA682);
+
+  Color get shipped => brightness == Brightness.light
+      ? const Color(0xFF3568D4)
+      : const Color(0xFF5B93EE);
+
   /// For shapes; as a text color it would be too pale on white.
   Color get amber => const Color(0xFFE8A33D);
 

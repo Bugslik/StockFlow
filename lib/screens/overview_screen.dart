@@ -10,8 +10,10 @@ import '../widgets/product_tile.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
 import '../widgets/theme_menu.dart';
+import '../widgets/week_charts.dart';
 
-/// Tab 4: warehouse at a glance — totals and what needs restocking.
+/// Tab 4: warehouse at a glance — totals, the last week in charts
+/// and what needs restocking.
 class OverviewScreen extends StatelessWidget {
   const OverviewScreen({super.key});
 
@@ -78,6 +80,7 @@ class OverviewScreen extends StatelessWidget {
     return ListView(
       children: [
         _Totals(products: store.products),
+        WeekCharts(history: store.history),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
@@ -250,7 +253,7 @@ class _ShareBar extends StatelessWidget {
             children: [
               for (final (count, color) in parts)
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 500),
+                  duration: chartDuration(context),
                   curve: Curves.easeOutCubic,
                   width: total == 0 ? 0 : constraints.maxWidth * count / total,
                   color: color,

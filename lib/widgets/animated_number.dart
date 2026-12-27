@@ -22,12 +22,10 @@ class AnimatedNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
-
     return TweenAnimationBuilder<int>(
       // No begin: nothing moves until the value changes for the first time.
       tween: IntTween(end: value),
-      duration: still ? Duration.zero : const Duration(milliseconds: 500),
+      duration: chartDuration(context),
       curve: Curves.easeOutCubic,
       builder: (_, shown, _) => Text.rich(
         TextSpan(
@@ -55,6 +53,13 @@ class AnimatedNumber extends StatelessWidget {
     );
   }
 }
+
+/// How long numbers and bars take to reach a new value;
+/// nothing moves if animations are turned off on the device.
+Duration chartDuration(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 500);
 
 /// 1250000 -> "1 250 000" (with spaces that do not break the line).
 String groupDigits(int n) => '$n'.replaceAllMapped(

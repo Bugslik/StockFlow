@@ -42,7 +42,8 @@ class _MovementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isReceive = movement.operation == StockOperation.receive;
-    final color = isReceive ? theme.colorScheme.primary : theme.colorScheme.error;
+    final color =
+        isReceive ? theme.colorScheme.received : theme.colorScheme.shipped;
     final sign = isReceive ? '+' : '−';
 
     return ListTile(
@@ -54,24 +55,28 @@ class _MovementTile extends StatelessWidget {
       subtitle: Text(
         '${movement.operation.label} · ${movement.sku} · ${_time(movement.time)}',
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            '$sign${movement.qty} шт.',
-            style: TextStyle(
-              fontFamily: condensedFont,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: color,
+      // Shrinks a little when the font on the phone is large.
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '$sign${movement.qty} шт.',
+              style: TextStyle(
+                fontFamily: condensedFont,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
             ),
-          ),
-          Text(
-            'остаток ${movement.stockAfter}',
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
+            Text(
+              'остаток ${movement.stockAfter}',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -54,6 +54,9 @@ void main() {
       Product(sku: 'B-200', name: 'Очень длинное название товара', qty: 0),
       Product(sku: 'B-201-LONG-ARTICLE-NUMBER', name: 'Футболка', qty: 3),
     ]);
+    // Charts with huge numbers too.
+    store.ship('A-100', 900000000);
+    store.receive('A-100', 900000000);
     await tester.pumpWidget(StockFlowApp(store: store));
     for (final tab in ['Операции', 'Приход/Расход', 'Обзор', 'Товары']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));

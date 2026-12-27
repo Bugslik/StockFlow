@@ -22,7 +22,7 @@ class StockStore extends ChangeNotifier {
         _isLoaded = products != null;
 
   /// Older records are dropped, so the saved data does not grow forever.
-  static const maxHistory = 500;
+  static const maxHistory = 1000;
 
   final StockStorage? _storage;
   List<Product> _products;
