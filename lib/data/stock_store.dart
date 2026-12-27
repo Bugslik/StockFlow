@@ -194,6 +194,22 @@ class StockStore extends ChangeNotifier {
     _apply(product, StockOperation.ship, qty, product.qty - qty);
   }
 
+  /// Cancels the operation: the stock goes back, the record disappears.
+  ///
+  /// Throws [StockException] if it is not the latest one with its product:
+  /// the stock before it would no longer match the later records.
+  void undo(StockMovement movement) {
+    final i = _products.indexWhere((p) => p.sku == movement.sku);
+    final latest = historyOf(movement.sku).firstOrNull;
+    if (i == -1 || !identical(latest, movement)) {
+      throw const StockException('Эту операцию уже нельзя отменить');
+    }
+
+    _products[i] = _products[i].copyWith(qty: movement.stockBefore);
+    _history.remove(movement);
+    _saveAndNotify();
+  }
+
   /// What the user sees when there is less in stock than they want to ship.
   /// Public so the form can warn before the button is even pressed.
   static String notEnoughMessage(int qty, int available) =>

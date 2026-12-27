@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../logic/stock_stats.dart';
 import '../models/stock_movement.dart';
-import '../models/stock_operation.dart';
 import 'chart_grid.dart';
 import 'movement_tile.dart';
 
@@ -47,7 +46,7 @@ class _StockLineChartState extends State<StockLineChart> {
     final movements = widget.movements;
     final selected = _selected;
 
-    var max = _stockBefore(movements.last);
+    var max = movements.last.stockBefore;
     for (final m in movements) {
       max = math.max(max, m.stockAfter);
     }
@@ -71,7 +70,7 @@ class _StockLineChartState extends State<StockLineChart> {
         ),
         const SizedBox(height: 8),
         Semantics(
-          label: 'График остатка: было ${_stockBefore(movements.last)} шт., '
+          label: 'График остатка: было ${movements.last.stockBefore} шт., '
               'сейчас ${movements.first.stockAfter} шт.',
           child: ChartGrid(
             step: step,
@@ -124,12 +123,6 @@ class _StockLineChartState extends State<StockLineChart> {
     );
   }
 }
-
-/// Stock right before this operation.
-int _stockBefore(StockMovement m) => switch (m.operation) {
-      StockOperation.receive => m.stockAfter - m.qty,
-      StockOperation.ship => m.stockAfter + m.qty,
-    };
 
 /// Turns the time of an operation into a horizontal position: the first
 /// operation is near the left edge, the present is near the right one.
@@ -194,7 +187,7 @@ class _LinePainter extends CustomPainter {
     final movements = scale.movements;
     final bottom = _y(0);
 
-    var y = _y(_stockBefore(movements.last));
+    var y = _y(movements.last.stockBefore);
     final path = Path()..moveTo(0, y);
     for (final m in movements.reversed) {
       final x = scale.x(m);

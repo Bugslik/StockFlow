@@ -32,6 +32,12 @@ class StockMovement {
 
   final DateTime time;
 
+  /// Stock of the product right before this operation.
+  int get stockBefore => switch (operation) {
+        StockOperation.receive => stockAfter - qty,
+        StockOperation.ship => stockAfter + qty,
+      };
+
   /// The same record under another SKU.
   StockMovement withSku(String sku) => StockMovement(
         sku: sku,
