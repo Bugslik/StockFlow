@@ -34,6 +34,11 @@ class StockStore extends ChangeNotifier {
 
   /// The latest receives and ships, newest first.
   List<StockMovement> get history => List.unmodifiable(_history);
+
+  /// Operations with one product, newest first.
+  List<StockMovement> historyOf(String sku) =>
+      _history.where((m) => m.sku == sku).toList();
+
   bool get isLoading => !_isLoaded && _error == null;
   String? get error => _error;
 
@@ -118,7 +123,7 @@ class StockStore extends ChangeNotifier {
   }
 
   /// Gives the product [oldSku] a new SKU and name; its stock stays the same.
-  /// Old history records keep what was written at the time.
+  /// Its history moves to the new SKU, but keeps the names of the time.
   ///
   /// Throws [StockException] if the SKU is taken or a field is wrong.
   void updateProduct(
@@ -130,7 +135,11 @@ class StockStore extends ChangeNotifier {
     final error = skuError(sku, editing: oldSku) ?? nameError(name);
     if (error != null) throw StockException(error);
 
-    _products[i] = _products[i].copyWith(sku: sku.trim(), name: name.trim());
+    final newSku = sku.trim();
+    _products[i] = _products[i].copyWith(sku: newSku, name: name.trim());
+    for (var h = 0; h < _history.length; h++) {
+      if (_history[h].sku == oldSku) _history[h] = _history[h].withSku(newSku);
+    }
     _saveAndNotify();
   }
 

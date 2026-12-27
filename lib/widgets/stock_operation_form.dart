@@ -19,6 +19,7 @@ class StockOperationForm extends StatefulWidget {
     this.autofocus = false,
     this.onDone,
     this.onEdit,
+    this.onHistory,
   });
 
   final String sku;
@@ -28,6 +29,9 @@ class StockOperationForm extends StatefulWidget {
 
   /// Called by the pencil next to the name; no pencil if not set.
   final ValueChanged<Product>? onEdit;
+
+  /// Called by the clock next to the pencil; no clock if not set.
+  final ValueChanged<Product>? onHistory;
 
   @override
   State<StockOperationForm> createState() => _StockOperationFormState();
@@ -132,6 +136,12 @@ class _StockOperationFormState extends State<StockOperationForm> {
                 ],
               ),
             ),
+            if (widget.onHistory != null)
+              IconButton(
+                tooltip: 'История товара',
+                icon: const Icon(Icons.history),
+                onPressed: () => widget.onHistory!(product),
+              ),
             if (widget.onEdit != null)
               IconButton(
                 tooltip: 'Изменить товар',

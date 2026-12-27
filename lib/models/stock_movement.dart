@@ -32,6 +32,16 @@ class StockMovement {
 
   final DateTime time;
 
+  /// The same record under another SKU.
+  StockMovement withSku(String sku) => StockMovement(
+        sku: sku,
+        productName: productName,
+        operation: operation,
+        qty: qty,
+        stockAfter: stockAfter,
+        time: time,
+      );
+
   Map<String, dynamic> toJson() => {
         'sku': sku,
         'productName': productName,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/stock_operation.dart';
+import '../screens/product_history_screen.dart';
 import 'product_form_sheet.dart';
 import 'stock_operation_form.dart';
 
@@ -10,10 +11,14 @@ import 'stock_operation_form.dart';
 /// ("Принято 5 шт. · Кружка белая") appears at the bottom of the screen.
 /// The stock in the list is already updated by then: the list listens to
 /// the same store the form changes.
+///
+/// Opened [fromHistory] of the product, the form has no buttons that lead
+/// to the history or to editing.
 Future<void> showStockOperationSheet(
   BuildContext context, {
   required String sku,
   StockOperation initialOperation = StockOperation.receive,
+  bool fromHistory = false,
 }) {
   // Taken before the sheet opens: the sheet's own context is gone once
   // it closes, but the message must still be shown after that.
@@ -35,10 +40,18 @@ Future<void> showStockOperationSheet(
           sku: sku,
           initialOperation: initialOperation,
           autofocus: true,
-          onEdit: (product) {
-            Navigator.of(sheetContext).pop();
-            if (context.mounted) showEditProductSheet(context, product);
-          },
+          onHistory: fromHistory
+              ? null
+              : (product) {
+                  Navigator.of(sheetContext).pop();
+                  if (context.mounted) showProductHistory(context, product.sku);
+                },
+          onEdit: fromHistory
+              ? null
+              : (product) {
+                  Navigator.of(sheetContext).pop();
+                  if (context.mounted) showEditProductSheet(context, product);
+                },
           onDone: (message) {
             Navigator.of(sheetContext).pop();
             messenger

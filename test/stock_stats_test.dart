@@ -7,6 +7,7 @@ import 'package:stockflow/logic/stock_stats.dart';
 import 'package:stockflow/models/product.dart';
 import 'package:stockflow/models/stock_movement.dart';
 import 'package:stockflow/models/stock_operation.dart';
+import 'package:stockflow/widgets/chart_grid.dart';
 import 'package:stockflow/widgets/week_charts.dart';
 
 /// Numbers behind the charts on the tab "Обзор", and the charts themselves.

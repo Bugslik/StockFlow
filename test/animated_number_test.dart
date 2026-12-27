@@ -65,6 +65,10 @@ void main() {
     // The product card with both buttons and the pencil.
     await tester.tap(find.text('Кружка белая').hitTestable());
     await tester.pumpAndSettle();
+    // Its history with the chart.
+    await tester.tap(find.byTooltip('История товара'));
+    await tester.pumpAndSettle();
+    expect(find.text('Всего пришло'), findsOneWidget);
     // An overflow is reported as an exception and fails the test by itself.
   });
 }

@@ -4,6 +4,7 @@ import '../logic/stock_stats.dart';
 import '../models/stock_movement.dart';
 import '../theme.dart';
 import 'animated_number.dart';
+import 'chart_grid.dart';
 
 /// The last seven days: units in and out per day, and the most shipped products.
 class WeekCharts extends StatelessWidget {
@@ -90,13 +91,6 @@ class _DaysChartState extends State<_DaysChart> {
       shipped = d.shipped;
     }
 
-    final labelStyle = Theme.of(context)
-        .textTheme
-        .labelSmall!
-        .copyWith(color: colors.onSurfaceVariant);
-    // Axis labels are centered on the grid lines, also with a large font.
-    final labelHeight = MediaQuery.textScalerOf(context).scale(16);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -111,14 +105,14 @@ class _DaysChartState extends State<_DaysChart> {
         Row(
           children: [
             Expanded(
-              child: _LegendValue(
+              child: LegendValue(
                 label: 'Пришло',
                 value: received,
                 color: colors.received,
               ),
             ),
             Expanded(
-              child: _LegendValue(
+              child: LegendValue(
                 label: 'Ушло',
                 value: shipped,
                 color: colors.shipped,
@@ -127,60 +121,29 @@ class _DaysChartState extends State<_DaysChart> {
           ],
         ),
         const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: _plotHeight + labelHeight,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final value in [step * 2, step, 0])
-                    SizedBox(
-                      height: labelHeight,
-                      child: Center(
-                        child: Text(axisLabel(value), style: labelStyle),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Stack(
-                children: [
-                  for (final line in [0.0, 0.5, 1.0])
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: labelHeight / 2 + _plotHeight * line - 0.5,
-                      child: Container(height: 1, color: colors.outlineVariant),
-                    ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final d in days)
-                        Expanded(
-                          child: _DayColumns(
-                            totals: d,
-                            max: step * 2,
-                            plotHeight: _plotHeight,
-                            topPadding: labelHeight / 2,
-                            isToday: d.day == days.last.day,
-                            isActive: d.day == active,
-                            onTap: () => setState(() =>
-                                _tapped = _tapped == d.day ? null : d.day),
-                            onHover: (inside) => setState(
-                                () => _hovered = inside ? d.day : null),
-                          ),
-                        ),
-                    ],
+        ChartGrid(
+          step: step,
+          plotHeight: _plotHeight,
+          builder: (topPadding) => Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final d in days)
+                Expanded(
+                  child: _DayColumns(
+                    totals: d,
+                    max: step * 2,
+                    plotHeight: _plotHeight,
+                    topPadding: topPadding,
+                    isToday: d.day == days.last.day,
+                    isActive: d.day == active,
+                    onTap: () => setState(
+                        () => _tapped = _tapped == d.day ? null : d.day),
+                    onHover: (inside) =>
+                        setState(() => _hovered = inside ? d.day : null),
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -279,53 +242,6 @@ class _DayColumns extends StatelessWidget {
   }
 }
 
-/// A square of the series color, its name and the number: a legend with values.
-class _LegendValue extends StatelessWidget {
-  const _LegendValue({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: AnimatedNumber(
-            value,
-            size: 28,
-            unit: ' шт.',
-            color: colors.onSurface,
-          ),
-        ),
-        Row(
-          children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 /// Name, number and a bar whose length is compared to the leader.
 class _ShippedRow extends StatelessWidget {
   const _ShippedRow({required this.product, required this.max});
@@ -393,10 +309,3 @@ const _months = [
 /// "чт, 25 декабря"
 String _fullDate(DateTime day) =>
     '${_weekdays[day.weekday - 1]}, ${day.day} ${_months[day.month - 1]}';
-
-/// 500 -> "500", 20000 -> "20 тыс.", 5000000 -> "5 млн".
-String axisLabel(int value) {
-  if (value >= 1000000) return '${groupDigits(value ~/ 1000000)} млн';
-  if (value >= 10000) return '${value ~/ 1000} тыс.';
-  return groupDigits(value);
-}
