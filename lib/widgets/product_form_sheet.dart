@@ -9,7 +9,7 @@ import '../models/product.dart';
 Future<void> showAddProductSheet(BuildContext context) =>
     _showSheet(context, null);
 
-/// The same form for an existing product: change its SKU or name, or delete it.
+/// The same form for an existing product: change it or delete it.
 Future<void> showEditProductSheet(BuildContext context, Product product) =>
     _showSheet(context, product);
 
@@ -48,7 +48,8 @@ Future<void> _showSheet(BuildContext context, Product? product) {
   );
 }
 
-/// SKU and name of a product, plus the starting stock if it is a new one.
+/// SKU, name and low stock threshold of a product,
+/// plus the starting stock if it is a new one.
 class ProductForm extends StatefulWidget {
   const ProductForm({super.key, this.product, required this.onDone});
 
@@ -67,6 +68,9 @@ class _ProductFormState extends State<ProductForm> {
   late final _sku = TextEditingController(text: widget.product?.sku);
   late final _name = TextEditingController(text: widget.product?.name);
   final _qty = TextEditingController();
+  late final _lowStock = TextEditingController(
+    text: '${widget.product?.lowStock ?? Product.defaultLowStock}',
+  );
 
   /// Errors appear after the first press, then update as the user types.
   var _autovalidate = AutovalidateMode.disabled;
@@ -76,18 +80,20 @@ class _ProductFormState extends State<ProductForm> {
     _sku.dispose();
     _name.dispose();
     _qty.dispose();
+    _lowStock.dispose();
     super.dispose();
   }
 
-  /// Unlike an operation, the starting stock may be zero or left empty.
-  static ({int? qty, String? error}) _parseStartQty(String text) {
+  /// Unlike an operation, these numbers may be zero or left empty.
+  /// [what] cannot be negative: "Остаток", "Порог".
+  static ({int? qty, String? error}) _parseFromZero(String text, String what) {
     final input = text.trim();
     if (input.isEmpty || RegExp(r'^[+-]?0+$').hasMatch(input)) {
       return (qty: 0, error: null);
     }
     final parsed = parseQuantity(input);
     if (parsed.error == QuantityErrors.notPositive) {
-      return (qty: null, error: 'Остаток не может быть меньше нуля');
+      return (qty: null, error: '$what не может быть меньше нуля');
     }
     return parsed;
   }
@@ -99,15 +105,22 @@ class _ProductFormState extends State<ProductForm> {
     }
 
     final product = widget.product;
+    final lowStock = _parseFromZero(_lowStock.text, 'Порог').qty!;
     if (product == null) {
       store.addProduct(
         sku: _sku.text,
         name: _name.text,
-        qty: _parseStartQty(_qty.text).qty!,
+        qty: _parseFromZero(_qty.text, 'Остаток').qty!,
+        lowStock: lowStock,
       );
       widget.onDone('Добавлен товар · ${_name.text.trim()}');
     } else {
-      store.updateProduct(product.sku, sku: _sku.text, name: _name.text);
+      store.updateProduct(
+        product.sku,
+        sku: _sku.text,
+        name: _name.text,
+        lowStock: lowStock,
+      );
       widget.onDone('Изменения сохранены · ${_name.text.trim()}');
     }
   }
@@ -184,9 +197,7 @@ class _ProductFormState extends State<ProductForm> {
           TextFormField(
             controller: _name,
             textCapitalization: TextCapitalization.sentences,
-            textInputAction:
-                isNew ? TextInputAction.next : TextInputAction.done,
-            onFieldSubmitted: isNew ? null : (_) => _submit(store),
+            textInputAction: TextInputAction.next,
             validator: (text) => StockStore.nameError(text!),
             decoration: const InputDecoration(
               labelText: 'Название',
@@ -200,9 +211,8 @@ class _ProductFormState extends State<ProductForm> {
             TextFormField(
               controller: _qty,
               keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              validator: (text) => _parseStartQty(text!).error,
-              onFieldSubmitted: (_) => _submit(store),
+              textInputAction: TextInputAction.next,
+              validator: (text) => _parseFromZero(text!, 'Остаток').error,
               decoration: const InputDecoration(
                 labelText: 'Сколько сейчас на складе, шт.',
                 hintText: '0',
@@ -211,6 +221,23 @@ class _ProductFormState extends State<ProductForm> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _lowStock,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            validator: (text) => _parseFromZero(text!, 'Порог').error,
+            onFieldSubmitted: (_) => _submit(store),
+            decoration: const InputDecoration(
+              labelText: 'Порог «Мало», шт.',
+              hintText: '0',
+              helperText: 'Осталось столько или меньше — товар заканчивается. '
+                  '0 — не предупреждать.',
+              helperMaxLines: 3,
+              errorMaxLines: 3,
+              border: OutlineInputBorder(),
+            ),
+          ),
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: () => _submit(store),

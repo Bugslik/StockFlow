@@ -90,7 +90,8 @@ void main() {
       await open(tester, 'Кружка белая');
       expect(find.widgetWithText(TextFormField, 'A-100'), findsOneWidget);
       // The stock is changed only by receive and ship.
-      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.byType(TextFormField), findsNWidgets(3));
+      expect(find.textContaining('Сколько сейчас на складе'), findsNothing);
 
       await tester.enterText(find.byType(TextFormField).at(1), 'Кружка синяя');
       await tester.tap(find.text('Сохранить'));

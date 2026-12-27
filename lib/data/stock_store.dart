@@ -89,13 +89,20 @@ class StockStore extends ChangeNotifier {
         .toList();
   }
 
-  /// Products that ran out or are running low, the smallest stock first.
+  /// Products that ran out or are running low, the most urgent first:
+  /// 10 left with a threshold of 50 is worse than 4 left with 5.
   List<Product> get productsToRestock {
     final result =
         _products.where((p) => p.isOutOfStock || p.isLowStock).toList();
-    result.sort((a, b) => a.qty.compareTo(b.qty));
+    result.sort((a, b) {
+      final order = _shareLeft(a).compareTo(_shareLeft(b));
+      return order != 0 ? order : a.qty.compareTo(b.qty);
+    });
     return result;
   }
+
+  static double _shareLeft(Product p) =>
+      p.isOutOfStock ? 0 : p.qty / p.lowStock;
 
   /// The product with this exact SKU, or null if there is none.
   Product? findBySku(String sku) {
@@ -109,20 +116,31 @@ class StockStore extends ChangeNotifier {
   /// goes into the history as a receive.
   ///
   /// Throws [StockException] if the SKU is taken or a field is wrong.
-  void addProduct({required String sku, required String name, int qty = 0}) {
-    final error = skuError(sku) ?? nameError(name);
+  void addProduct({
+    required String sku,
+    required String name,
+    int qty = 0,
+    int lowStock = Product.defaultLowStock,
+  }) {
+    final error = skuError(sku) ?? nameError(name) ?? _lowStockError(lowStock);
     if (error != null) throw StockException(error);
     if (qty < 0) {
       throw const StockException('Остаток не может быть меньше нуля');
     }
 
-    final product = Product(sku: sku.trim(), name: name.trim(), qty: qty);
+    final product = Product(
+      sku: sku.trim(),
+      name: name.trim(),
+      qty: qty,
+      lowStock: lowStock,
+    );
     _products.insert(0, product);
     if (qty > 0) _record(product, StockOperation.receive, qty);
     _saveAndNotify();
   }
 
-  /// Gives the product [oldSku] a new SKU and name; its stock stays the same.
+  /// Gives the product [oldSku] a new SKU, name and low stock threshold
+  /// (the old one if not set); its stock stays the same.
   /// Its history moves to the new SKU, but keeps the names of the time.
   ///
   /// Throws [StockException] if the SKU is taken or a field is wrong.
@@ -130,13 +148,20 @@ class StockStore extends ChangeNotifier {
     String oldSku, {
     required String sku,
     required String name,
+    int? lowStock,
   }) {
     final i = _indexOf(oldSku);
-    final error = skuError(sku, editing: oldSku) ?? nameError(name);
+    final error = skuError(sku, editing: oldSku) ??
+        nameError(name) ??
+        _lowStockError(lowStock ?? 0);
     if (error != null) throw StockException(error);
 
     final newSku = sku.trim();
-    _products[i] = _products[i].copyWith(sku: newSku, name: name.trim());
+    _products[i] = _products[i].copyWith(
+      sku: newSku,
+      name: name.trim(),
+      lowStock: lowStock,
+    );
     for (var h = 0; h < _history.length; h++) {
       if (_history[h].sku == oldSku) _history[h] = _history[h].withSku(newSku);
     }
@@ -172,6 +197,9 @@ class StockStore extends ChangeNotifier {
   /// What is wrong with the product [name], or null if it is fine.
   static String? nameError(String name) =>
       name.trim().isEmpty ? 'Введите название' : null;
+
+  static String? _lowStockError(int lowStock) =>
+      lowStock < 0 ? 'Порог не может быть меньше нуля' : null;
 
   /// Receiving: stock of [sku] grows by [qty].
   ///
