@@ -21,7 +21,7 @@ class WeekCharts extends StatelessWidget {
     final isEmpty = days.every((d) => d.received == 0 && d.shipped == 0);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -201,9 +201,13 @@ class _DayColumns extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _bar(context, totals.received, colors.received),
+                    Flexible(
+                      child: _bar(context, totals.received, colors.received),
+                    ),
                     const SizedBox(width: 2),
-                    _bar(context, totals.shipped, colors.shipped),
+                    Flexible(
+                      child: _bar(context, totals.shipped, colors.shipped),
+                    ),
                   ],
                 ),
               ),

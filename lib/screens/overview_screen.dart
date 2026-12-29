@@ -6,10 +6,12 @@ import '../models/product.dart';
 import '../models/stock_operation.dart';
 import '../theme.dart';
 import '../widgets/animated_number.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
 import '../widgets/theme_menu.dart';
+import '../widgets/warehouse_rack.dart';
 import '../widgets/week_charts.dart';
 
 /// Tab 4: warehouse at a glance — totals, the last week in charts
@@ -78,41 +80,55 @@ class OverviewScreen extends StatelessWidget {
     final toRestock = store.productsToRestock;
 
     return ListView(
+      padding: EdgeInsets.fromLTRB(
+        12,
+        4,
+        12,
+        12 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
-        _Totals(products: store.products),
-        WeekCharts(history: store.history),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(
-            'Нужно пополнить',
-            style: Theme.of(context).textTheme.titleLarge,
+        _Warehouse(products: store.products),
+        const SizedBox(height: 12),
+        ContentSheet.group(child: WeekCharts(history: store.history)),
+        const SizedBox(height: 12),
+        ContentSheet.group(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Text(
+                  'Нужно пополнить',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              if (toRestock.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Text('Всех товаров достаточно.'),
+                ),
+              for (final product in toRestock)
+                ProductTile(
+                  product: product,
+                  onTap: () => showStockOperationSheet(
+                    context,
+                    sku: product.sku,
+                    initialOperation: StockOperation.receive,
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
           ),
         ),
-        const Divider(height: 1),
-        if (toRestock.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Всех товаров достаточно.'),
-          ),
-        for (final product in toRestock) ...[
-          ProductTile(
-            product: product,
-            onTap: () => showStockOperationSheet(
-              context,
-              sku: product.sku,
-              initialOperation: StockOperation.receive,
-            ),
-          ),
-          const Divider(height: 1),
-        ],
       ],
     );
   }
 }
 
-/// Everything in the warehouse on one panel, and how the products are doing.
-class _Totals extends StatelessWidget {
-  const _Totals({required this.products});
+/// Everything in the warehouse on one panel: totals, the rack with a slot for
+/// every product and how many of them are fine, low and out.
+class _Warehouse extends StatelessWidget {
+  const _Warehouse({required this.products});
 
   final List<Product> products;
 
@@ -128,73 +144,57 @@ class _Totals extends StatelessWidget {
     final low = products.where((p) => p.isLowStock).length;
     final enough = products.length - outOfStock - low;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: colors.brightness == Brightness.light
-                  ? brandColor
-                  : colors.primaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
+    return Material(
+      color: colors.panel,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
                   child: _Total(
                     label: 'Штук на складе',
                     value: units,
-                    size: 64,
-                    color: Colors.white,
+                    size: 52,
+                    color: colors.onPanel,
                   ),
                 ),
                 const SizedBox(width: 16),
                 _Total(
                   label: 'Позиций',
                   value: products.length,
-                  size: 32,
-                  color: Colors.white,
+                  color: colors.onPanel,
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          _ShareBar(parts: [
-            (enough, colors.primary),
-            (low, colors.amber),
-            (outOfStock, colors.error),
-          ]),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Total(
-                  label: 'В норме',
-                  value: enough,
-                  color: colors.primary,
-                ),
-              ),
-              Expanded(
-                child: _Total(
-                  label: 'Заканчивается',
-                  value: low,
-                  color: colors.warning,
-                ),
-              ),
-              Expanded(
-                child: _Total(
-                  label: 'Закончилось',
-                  value: outOfStock,
-                  color: colors.error,
-                ),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(height: 20),
+            WarehouseRack(
+              products: products,
+              onTap: (product) =>
+                  showStockOperationSheet(context, sku: product.sku),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                for (final (label, value, color) in [
+                  ('В норме', enough, colors.panelAccent),
+                  ('Заканчивается', low, colors.panelLow),
+                  ('Закончилось', outOfStock, colors.panelEmpty),
+                ])
+                  Flexible(
+                    child: _Total(label: label, value: value, color: color),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -224,44 +224,15 @@ class _Total extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: AnimatedNumber(value, size: size, color: color),
         ),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onPanelMuted),
         ),
       ],
-    );
-  }
-}
-
-/// A bar split in proportion: how many products are fine, low and out.
-class _ShareBar extends StatelessWidget {
-  const _ShareBar({required this.parts});
-
-  final List<(int count, Color color)> parts;
-
-  @override
-  Widget build(BuildContext context) {
-    final total = parts.fold(0, (sum, part) => sum + part.$1);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        height: 12,
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        child: LayoutBuilder(
-          builder: (_, constraints) => Row(
-            children: [
-              for (final (count, color) in parts)
-                AnimatedContainer(
-                  duration: chartDuration(context),
-                  curve: Curves.easeOutCubic,
-                  width: total == 0 ? 0 : constraints.maxWidth * count / total,
-                  color: color,
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

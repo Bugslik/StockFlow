@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/stock_scope.dart';
 import '../models/stock_operation.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/product_tile.dart';
-import '../widgets/scan_product.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
@@ -14,14 +14,20 @@ import '../widgets/stock_operation_sheet.dart';
 /// (receive or ship), then find the product. Tapping it opens the same form,
 /// already switched to the chosen operation.
 class StockMoveScreen extends StatefulWidget {
-  const StockMoveScreen({super.key});
+  const StockMoveScreen({
+    super.key,
+    required this.operation,
+    required this.onOperationChanged,
+  });
+
+  final StockOperation operation;
+  final ValueChanged<StockOperation> onOperationChanged;
 
   @override
   State<StockMoveScreen> createState() => _StockMoveScreenState();
 }
 
 class _StockMoveScreenState extends State<StockMoveScreen> {
-  StockOperation _operation = StockOperation.receive;
   String _query = '';
 
   @override
@@ -37,6 +43,9 @@ class _StockMoveScreenState extends State<StockMoveScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: SegmentedButton<StockOperation>(
+              style: SegmentedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+              ),
               segments: const [
                 ButtonSegment(
                   value: StockOperation.receive,
@@ -49,51 +58,52 @@ class _StockMoveScreenState extends State<StockMoveScreen> {
                   label: Text('Расход'),
                 ),
               ],
-              selected: {_operation},
+              selected: {widget.operation},
               onSelectionChanged: (selection) =>
-                  setState(() => _operation = selection.first),
+                  widget.onOperationChanged(selection.first),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: SearchField(
               onChanged: (value) => setState(() => _query = value),
-              onScan: store.isLoading || store.error != null
-                  ? null
-                  : () => scanProduct(context, initialOperation: _operation),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 4, 16, 12),
             child: Text(
-              _operation == StockOperation.receive
+              widget.operation == StockOperation.receive
                   ? 'Выберите товар, который пришёл на склад'
                   : 'Выберите товар, который уходит со склада',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-          const Divider(height: 1),
           Expanded(
-            child: found.isEmpty
+            child: ContentSheet(
+              child: found.isEmpty
                 ? const StatusMessage(
                     icon: Icons.search_off,
                     title: 'Ничего не найдено',
                     description: 'Проверьте артикул или название.',
                   )
-                : ListView.separated(
+                : ListView.builder(
+                    padding: EdgeInsets.only(
+                      top: 10,
+                      bottom: MediaQuery.paddingOf(context).bottom,
+                    ),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: found.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) => ProductTile(
                       product: found[i],
                       onTap: () => showStockOperationSheet(
                         context,
                         sku: found[i].sku,
-                        initialOperation: _operation,
+                        initialOperation: widget.operation,
                       ),
                     ),
                   ),
+            ),
           ),
         ],
       ),

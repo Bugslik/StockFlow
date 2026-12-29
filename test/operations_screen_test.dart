@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 /// Tab "Операции": shows the history of receives and ships.
 void main() {
@@ -11,7 +11,7 @@ void main() {
 
   Future<void> openTab(WidgetTester tester) async {
     await tester.pumpWidget(StockFlowApp(store: store));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Операции'));
+    await tester.tap(find.widgetWithText(NavTab, 'Операции'));
     await tester.pumpAndSettle();
   }
 

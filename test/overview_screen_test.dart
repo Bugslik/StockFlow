@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 /// Tab "Обзор": totals and the list of products to restock.
 void main() {
@@ -11,7 +12,7 @@ void main() {
 
   Future<void> openTab(WidgetTester tester) async {
     await tester.pumpWidget(StockFlowApp(store: store));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Обзор'));
+    await tester.tap(find.widgetWithText(NavTab, 'Обзор'));
     await tester.pumpAndSettle();
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 import 'package:stockflow/widgets/stock_operation_form.dart';
 
 /// Tab "Приход/Расход": choose the operation, find the product, apply.
@@ -16,7 +17,7 @@ void main() {
       Product(sku: 'B-200', name: 'Футболка M', qty: 0),
     ]);
     await tester.pumpWidget(StockFlowApp(store: store));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Приход/Расход'));
+    await tester.tap(find.widgetWithText(NavTab, 'Приход/Расход'));
     await tester.pumpAndSettle();
   }
 
@@ -65,7 +66,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Принять'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Товары'));
+    await tester.tap(find.widgetWithText(NavTab, 'Товары'));
     await tester.pumpAndSettle();
     expect(visible(find.text('6 шт.')), findsOneWidget);
   });

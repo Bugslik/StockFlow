@@ -5,6 +5,7 @@ import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
 import 'package:stockflow/screens/product_history_screen.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 import 'package:stockflow/widgets/stock_line_chart.dart';
 import 'package:stockflow/widgets/stock_operation_form.dart';
 
@@ -102,7 +103,7 @@ void main() {
       store.receive('B-200', 7);
       store.deleteProduct('B-200');
       await tester.pumpWidget(StockFlowApp(store: store));
-      await tap(tester, find.widgetWithText(NavigationDestination, 'Операции'));
+      await tap(tester, find.widgetWithText(NavTab, 'Операции'));
 
       await tap(tester, find.text('+7 шт.'));
       expect(screen, findsNothing);

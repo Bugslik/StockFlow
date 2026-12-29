@@ -8,6 +8,7 @@ import 'package:stockflow/models/product.dart';
 import 'package:stockflow/models/stock_movement.dart';
 import 'package:stockflow/models/stock_operation.dart';
 import 'package:stockflow/widgets/chart_grid.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 import 'package:stockflow/widgets/week_charts.dart';
 
 /// Numbers behind the charts on the tab "Обзор", and the charts themselves.
@@ -104,7 +105,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(StockFlowApp(store: store));
-      await tester.tap(find.widgetWithText(NavigationDestination, 'Обзор'));
+      await tester.tap(find.widgetWithText(NavTab, 'Обзор'));
       await tester.pumpAndSettle();
     }
 

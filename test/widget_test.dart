@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 void main() {
   testWidgets('Bottom bar switches between the four tabs', (tester) async {
@@ -24,10 +24,10 @@ void main() {
     ];
 
     for (final (label, index, content) in tabs) {
-      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.tap(find.widgetWithText(NavTab, label));
       await tester.pumpAndSettle();
 
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      final bar = tester.widget<NavBar>(find.byType(NavBar));
       expect(bar.selectedIndex, index, reason: 'tab $label');
       // hitTestable: hidden tabs of the IndexedStack don't count.
       expect(find.text(content).hitTestable(), findsOneWidget);

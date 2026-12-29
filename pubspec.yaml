@@ -68,13 +68,15 @@ flutter:
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto-regular.ttf
-        - asset: assets/fonts/roboto-medium.ttf
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/rubik-regular.ttf
+        - asset: assets/fonts/rubik-medium.ttf
           weight: 500
-        - asset: assets/fonts/roboto-bold.ttf
+        - asset: assets/fonts/rubik-bold.ttf
           weight: 700
     - family: RobotoCondensed
       fonts:
-        - asset: assets/fonts/robotocondensed-regular.ttf
         - asset: assets/fonts/robotocondensed-bold.ttf
           weight: 700
 

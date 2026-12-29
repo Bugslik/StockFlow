@@ -11,6 +11,7 @@ import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/logic/barcode.dart';
 import 'package:stockflow/models/product.dart';
 import 'package:stockflow/screens/scanner_screen.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 /// A camera that "sees" what the test tells it to.
 class FakeCamera extends MobileScannerPlatform {
@@ -198,6 +199,20 @@ void main() {
       await tap(tester, find.text('Найти'));
 
       expect(find.text('Сейчас на складе: 12 шт.'), findsOneWidget);
+    });
+
+    testWidgets('scanning on the move tab keeps the chosen operation',
+        (tester) async {
+      camera = FakeCamera();
+      MobileScannerPlatform.instance = camera;
+      await tester.pumpWidget(StockFlowApp(store: store));
+      await tap(tester, find.widgetWithText(NavTab, 'Приход/Расход'));
+      await tap(tester, find.text('Расход').hitTestable());
+      await tap(tester, find.byTooltip('Сканировать штрихкод'));
+      camera.see('4600000000017');
+      await settle(tester);
+
+      expect(find.widgetWithText(FilledButton, 'Списать'), findsOneWidget);
     });
 
     testWidgets('going back changes nothing', (tester) async {

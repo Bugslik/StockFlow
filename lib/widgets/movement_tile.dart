@@ -29,10 +29,22 @@ class MovementTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(isReceive ? Icons.add : Icons.remove, color: color),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        // Into the warehouse and out of it.
+        child: Icon(
+          isReceive ? Icons.south_west : Icons.north_east,
+          color: color,
+        ),
       ),
+      titleTextStyle: theme.textTheme.titleMedium
+          ?.copyWith(color: theme.colorScheme.onSurface),
       title: Text(
         showProduct ? movement.productName : movement.operation.label,
       ),
@@ -52,9 +64,8 @@ class MovementTile extends StatelessWidget {
             Text(
               signedQty(movement),
               style: TextStyle(
-                fontFamily: condensedFont,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
                 color: color,
               ),
             ),

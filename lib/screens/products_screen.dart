@@ -5,9 +5,9 @@ import '../data/stock_store.dart';
 import '../logic/product_list.dart';
 import '../models/product.dart';
 import '../theme.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/product_form_sheet.dart';
 import '../widgets/product_tile.dart';
-import '../widgets/scan_product.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_operation_sheet.dart';
@@ -48,12 +48,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: SearchField(
               onChanged: (value) => setState(() => _query = value),
-              onScan: store.isLoading || store.error != null
-                  ? null
-                  : () => scanProduct(context),
             ),
           ),
           Expanded(child: _buildBody(store)),
@@ -94,30 +91,36 @@ class _ProductsScreenState extends State<ProductsScreen> {
           selected: _filter,
           onSelected: (filter) => setState(() => _filter = filter),
         ),
-        const _Hint(),
-        _TableHeader(
-          sort: _sort,
-          onSortChanged: (sort) => setState(() => _sort = sort),
-        ),
-        const Divider(height: 1),
+        const SizedBox(height: 12),
         Expanded(
-          child: shown.isEmpty
-              ? _nothingInFilter()
-              : ListView.separated(
-                  // Another filter or order starts from the top of the list.
-                  key: ValueKey((_filter, _sort)),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: shown.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => ProductTile(
-                    product: shown[i],
-                    onTap: () =>
-                        showStockOperationSheet(context, sku: shown[i].sku),
-                  ),
+          child: ContentSheet(
+            child: Column(
+              children: [
+                _TableHeader(
+                  sort: _sort,
+                  onSortChanged: (sort) => setState(() => _sort = sort),
                 ),
+                Expanded(
+                  child: shown.isEmpty ? _nothingInFilter() : _list(shown),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _list(List<Product> products) {
+    return ListView.builder(
+      // Another filter or order starts from the top of the list.
+      key: ValueKey((_filter, _sort)),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      itemCount: products.length,
+      itemBuilder: (context, i) => ProductTile(
+        product: products[i],
+        onTap: () => showStockOperationSheet(context, sku: products[i].sku),
+      ),
     );
   }
 
@@ -163,6 +166,12 @@ class _FilterChips extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   showCheckmark: false,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: filter == selected
+                        ? colors.onPrimary
+                        : colors.onSurface,
+                  ),
                   labelPadding: EdgeInsets.only(
                     left: filter == StockFilter.all ? 6 : 2,
                     right: 6,
@@ -194,33 +203,6 @@ class _FilterChips extends StatelessWidget {
       );
 }
 
-class _Hint extends StatelessWidget {
-  const _Hint();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Row(
-        children: [
-          Icon(Icons.touch_app_outlined, size: 16, color: style?.color),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              'Нажмите на товар, чтобы принять или списать',
-              style: style,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The order of the list, which can be changed, and the title of the numbers.
 class _TableHeader extends StatelessWidget {
   const _TableHeader({required this.sort, required this.onSortChanged});
@@ -237,7 +219,7 @@ class _TableHeader extends StatelessWidget {
         ?.copyWith(color: colors.onSurfaceVariant);
 
     return Padding(
-      padding: const EdgeInsets.only(left: 8, right: 16),
+      padding: const EdgeInsets.fromLTRB(12, 6, 20, 0),
       child: Row(
         children: [
           Expanded(

@@ -6,6 +6,7 @@ import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/product.dart';
 import 'package:stockflow/widgets/animated_number.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 void main() {
   test('digits are grouped by three', () {
@@ -36,7 +37,7 @@ void main() {
     // The default test font is twice as wide as the real one.
     await tester.runAsync(() async {
       for (final (family, file) in [
-        ('Roboto', 'roboto-regular'),
+        ('Rubik', 'rubik-medium'),
         ('RobotoCondensed', 'robotocondensed-bold'),
       ]) {
         final font = rootBundle.load('assets/fonts/$file.ttf');
@@ -59,7 +60,7 @@ void main() {
     store.receive('A-100', 900000000);
     await tester.pumpWidget(StockFlowApp(store: store));
     for (final tab in ['Операции', 'Приход/Расход', 'Обзор', 'Товары']) {
-      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await tester.tap(find.widgetWithText(NavTab, tab));
       await tester.pumpAndSettle();
     }
     // The product card with both buttons and the pencil.

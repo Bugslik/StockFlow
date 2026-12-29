@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-
-/// A number in the narrow bold font. When [value] changes, it counts up or
+/// A number with a smaller unit after it. When [value] changes, it counts up or
 /// down to the new one, so the eye catches what the operation did.
 class AnimatedNumber extends StatelessWidget {
   const AnimatedNumber(
@@ -36,6 +34,7 @@ class AnimatedNumber extends StatelessWidget {
                 text: unit,
                 style: TextStyle(
                   fontSize: size * 0.6,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -43,10 +42,10 @@ class AnimatedNumber extends StatelessWidget {
         ),
         maxLines: 1,
         style: TextStyle(
-          fontFamily: condensedFont,
           fontSize: size,
           height: 1.1,
-          fontWeight: FontWeight.w700,
+          letterSpacing: size * -0.025,
+          fontWeight: FontWeight.w500,
           color: color,
         ),
       ),

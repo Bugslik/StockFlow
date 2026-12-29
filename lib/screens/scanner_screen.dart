@@ -324,7 +324,6 @@ class _CodeDialogState extends State<_CodeDialog> {
         decoration: const InputDecoration(
           labelText: 'Штрихкод или артикул',
           helperText: 'Цифры под полосками',
-          border: OutlineInputBorder(),
         ),
       ),
       actions: [

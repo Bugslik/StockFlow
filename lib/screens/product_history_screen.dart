@@ -7,6 +7,7 @@ import '../models/stock_operation.dart';
 import '../theme.dart';
 import '../widgets/animated_number.dart';
 import '../widgets/chart_grid.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/movement_tile.dart';
 import '../widgets/status_message.dart';
 import '../widgets/stock_line_chart.dart';
@@ -42,12 +43,13 @@ class ProductHistoryScreen extends StatelessWidget {
     final movements = store.historyOf(sku);
     return Scaffold(
       appBar: AppBar(title: Text(product.name)),
-      body: ListView.separated(
+      body: ContentSheet(
+        child: ListView.builder(
         itemCount: movements.length + 1,
-        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (_, i) => i == 0
             ? _Header(product: product, movements: movements)
             : MovementTile(movement: movements[i - 1], showProduct: false),
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -69,7 +71,7 @@ class ProductHistoryScreen extends StatelessWidget {
   }
 
   Widget _button(BuildContext context, StockOperation operation, IconData icon) {
-    return FilledButton.tonalIcon(
+    return FilledButton.icon(
       onPressed: () => showStockOperationSheet(
         context,
         sku: sku,
@@ -78,7 +80,7 @@ class ProductHistoryScreen extends StatelessWidget {
       ),
       icon: Icon(icon),
       label: Text(operation.label),
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
     );
   }
 }
@@ -107,7 +109,7 @@ class _Header extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -122,7 +124,7 @@ class _Header extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: AnimatedNumber(
                 product.qty,
-                size: 56,
+                size: 52,
                 unit: ' шт.',
                 color: product.isOutOfStock
                     ? colors.error

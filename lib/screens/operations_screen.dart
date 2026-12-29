@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/stock_scope.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/movement_tile.dart';
 import '../widgets/status_message.dart';
 import 'product_history_screen.dart';
@@ -17,16 +18,20 @@ class OperationsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Операции')),
-      body: history.isEmpty
+      body: ContentSheet(
+        child: history.isEmpty
           ? const StatusMessage(
               icon: Icons.history,
               title: 'Пока нет операций',
               description: 'Примите или спишите товар — '
                   'операция появится здесь.',
             )
-          : ListView.separated(
+          : ListView.builder(
+              padding: EdgeInsets.only(
+                top: 10,
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
               itemCount: history.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (_, i) => MovementTile(
                 movement: history[i],
                 // A deleted product has nothing to open.
@@ -35,6 +40,7 @@ class OperationsScreen extends StatelessWidget {
                     : () => showProductHistory(context, history[i].sku),
               ),
             ),
+      ),
     );
   }
 }

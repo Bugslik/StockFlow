@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/stock_scope.dart';
 import '../models/product.dart';
+import '../widgets/content_sheet.dart';
 import '../widgets/product_tile.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_message.dart';
@@ -37,29 +38,33 @@ class _PickProductScreenState extends State<PickProductScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: SearchField(
               onChanged: (value) => setState(() => _query = value),
             ),
           ),
-          const Divider(height: 1),
           Expanded(
-            child: found.isEmpty
+            child: ContentSheet(
+              child: found.isEmpty
                 ? const StatusMessage(
                     icon: Icons.search_off,
                     title: 'Ничего не найдено',
                     description: 'Здесь только товары без штрихкода.',
                   )
-                : ListView.separated(
+                : ListView.builder(
+                    padding: EdgeInsets.only(
+                      top: 10,
+                      bottom: MediaQuery.paddingOf(context).bottom,
+                    ),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: found.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) => ProductTile(
                       product: found[i],
                       onTap: () => Navigator.of(context).pop(found[i]),
                     ),
                   ),
+            ),
           ),
         ],
       ),

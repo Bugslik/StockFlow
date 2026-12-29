@@ -6,6 +6,7 @@ import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/data/theme_settings.dart';
 import 'package:stockflow/screens/home_screen.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 /// Light and dark theme: follows the device until the user chooses.
 void main() {
@@ -28,7 +29,7 @@ void main() {
     await tester.pumpWidget(StockFlowApp(store: StockStore(products: [])));
     expect(shown(tester), Brightness.light);
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Обзор'));
+    await tester.tap(find.widgetWithText(NavTab, 'Обзор'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Тема'));
     await tester.pumpAndSettle();

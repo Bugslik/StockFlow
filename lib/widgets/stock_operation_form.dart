@@ -98,6 +98,11 @@ class _StockOperationFormState extends State<StockOperationForm> {
     widget.onDone?.call('${_operation.done} $qty шт. · ${product.name}');
   }
 
+  static final _stepStyle = IconButton.styleFrom(
+    fixedSize: const Size.square(52),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final store = StockScope.of(context);
@@ -155,7 +160,7 @@ class _StockOperationFormState extends State<StockOperationForm> {
           'Сейчас на складе: ${product.qty} шт.',
           style: theme.textTheme.bodyLarge?.copyWith(
             color: product.isOutOfStock ? colors.error : null,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 16),
@@ -183,8 +188,9 @@ class _StockOperationFormState extends State<StockOperationForm> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 6),
               child: IconButton.filledTonal(
+                style: _stepStyle,
                 tooltip: 'Меньше',
                 icon: const Icon(Icons.remove),
                 onPressed: () => _step(-1),
@@ -198,21 +204,22 @@ class _StockOperationFormState extends State<StockOperationForm> {
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
                 textInputAction: TextInputAction.done,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.headlineSmall,
                 onChanged: (_) => setState(() => _storeError = null),
                 onSubmitted: (_) => _submit(store, product),
                 decoration: InputDecoration(
                   labelText: 'Количество, шт.',
+                  floatingLabelAlignment: FloatingLabelAlignment.center,
                   errorText: error,
                   errorMaxLines: 3,
-                  border: const OutlineInputBorder(),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 6),
               child: IconButton.filledTonal(
+                style: _stepStyle,
                 tooltip: 'Больше',
                 icon: const Icon(Icons.add),
                 onPressed: () => _step(1),

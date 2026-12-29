@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +5,7 @@ import 'package:stockflow/app.dart';
 import 'package:stockflow/data/stock_storage.dart';
 import 'package:stockflow/data/stock_store.dart';
 import 'package:stockflow/models/stock_operation.dart';
+import 'package:stockflow/widgets/nav_bar.dart';
 
 /// Stock and history survive a restart of the app.
 void main() {
@@ -86,7 +86,7 @@ void main() {
     final store = (await tester.runAsync(launch))!;
     store.ship('A-100', 2);
     await tester.pumpWidget(StockFlowApp(store: store));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Обзор'));
+    await tester.tap(find.widgetWithText(NavTab, 'Обзор'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Сбросить данные'));
@@ -116,7 +116,7 @@ void main() {
     });
     final store = (await tester.runAsync(launch))!;
     await tester.pumpWidget(StockFlowApp(store: store));
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Операции'));
+    await tester.tap(find.widgetWithText(NavTab, 'Операции'));
     await tester.pumpAndSettle();
 
     expect(find.text('Приход · A-100 · 07.03 09:05'), findsOneWidget);
